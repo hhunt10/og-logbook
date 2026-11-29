@@ -455,6 +455,12 @@ function render() {
   document.getElementById('seg-notebook').classList.toggle('on', (settings.groupMode || 'notebook') === 'notebook');
   document.getElementById('seg-location').classList.toggle('on', settings.groupMode === 'location');
 
+  if (!isWorkDay(D)) {
+    document.getElementById('topbar-sub').textContent = 'Day off';
+    document.getElementById('page').innerHTML = `<div class="empty snap">Day off — nothing logged.</div>
+      <div class="task snap"><button class="link-btn" style="padding:0;margin-left:2px" onclick="markWorked('${D}')">I worked this day — show my list</button></div>`;
+    snapToLines(); return;
+  }
   const onPage = patients.filter(p => patientOnPage(p, D));
   const carried = patients.filter(p => patientCarried(p, D)).sort((a, b) => a.createdAt - b.createdAt);
   const open = openJobCount(D);
@@ -499,10 +505,30 @@ function snapToLines() {
 // ═══════════════════════════════════════════════════════
 // DAY NAVIGATION
 // ═══════════════════════════════════════════════════════
+// Past days with nothing logged count as days off: the arrows and swipes jump over them.
+function isWorkDay(D) {
+  if (D >= todayISO() || (settings.workedDays || []).includes(D)) return true;
+  const hit = t => t.createdDate === D || t.doneDate === D;
+  return patients.some(p => p.createdDate === D || p.completedDate === D || p.tasks.some(hit)) || jobs.some(hit);
+}
+function firstDay() {
+  return [...patients.map(p => p.createdDate), ...jobs.map(t => t.createdDate)].filter(Boolean).sort()[0] || todayISO();
+}
 function go(n) {
+  let d = addDays(viewDate, n), skipped = 0;
+  const start = firstDay();
+  while (!isWorkDay(d)) {
+    if (n < 0 && d < start) { toast('That\'s your first page'); return; }
+    d = addDays(d, n); skipped++;
+  }
   const pg = document.getElementById('page');
   pg.classList.add('turning');
-  setTimeout(() => { viewDate = addDays(viewDate, n); render(); pg.scrollTop = 0; pg.classList.remove('turning'); }, 120);
+  setTimeout(() => { viewDate = d; render(); pg.scrollTop = 0; pg.classList.remove('turning'); }, 120);
+  if (skipped) toast(`Skipped ${skipped} day${skipped !== 1 ? 's' : ''} off`, 1600);
+}
+function markWorked(D) {
+  settings.workedDays = [...new Set([...(settings.workedDays || []), D])];
+  persist(); render();
 }
 function goToday() { if (viewDate !== todayISO()) { viewDate = todayISO(); render(); document.getElementById('page').scrollTop = 0; } }
 function setGroup(m) { settings.groupMode = m; persist(); render(); }
