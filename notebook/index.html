@@ -427,7 +427,7 @@ function stickerHTML(p, D) {
       </div>
     </div>
     ${tasks.map(t => taskRow(t, D, p.id)).join('')}
-    ${addRow(p.id)}
+    ${isDone ? '' : addRow(p.id)}
   </div>`;
 }
 
