@@ -340,6 +340,8 @@ function migratePatients(list) {
   return list;
 }
 migratePatients(patients); localStorage.setItem('nb_patients', JSON.stringify(patients));
+// one-off reset of days off (29 Nov 2026), after the old automatic rule hid days she'd worked
+if (!settings.offDaysReset1) { settings.offDays = []; delete settings.workedDays; settings.offDaysReset1 = true; localStorage.setItem('nb_settings', JSON.stringify(settings)); }
 if (!settings.namesFirstLast) { patients.forEach(p => { p.name = normName(p.name); }); settings.namesFirstLast = true; localStorage.setItem('nb_patients', JSON.stringify(patients)); localStorage.setItem('nb_settings', JSON.stringify(settings)); }
 function persist() {
   localStorage.setItem('nb_patients', JSON.stringify(patients));
