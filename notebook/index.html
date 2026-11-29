@@ -293,14 +293,14 @@ button { font-family: inherit; }
 // AREAS
 // ═══════════════════════════════════════════════════════
 const AREAS = [
-  { id: 'bs',   short: 'BS',   label: 'Birth suite',      color: '#b0577a', carry: true  },
-  { id: 'pac',  short: 'PAC',  label: 'PAC / MDAU',       color: '#b5762a', carry: true  },
+  { id: 'bs',   short: 'BS',   label: 'Birth suite',      color: '#b0577a', carry: false  },
+  { id: 'pac',  short: 'PAC',  label: 'PAC / MDAU',       color: '#b5762a', carry: false  },
   { id: 'anc',  short: 'ANC',  label: 'Antenatal clinic', color: '#2f8a80', carry: false },
   { id: 'gyn',  short: 'GYN',  label: 'Gynae clinic',     color: '#7a62a8', carry: false },
   { id: 'ed',   short: 'ED',   label: 'ED consult',       color: '#b04040', carry: false },
   { id: 'inpt', short: 'INPT', label: 'Inpatient',        color: '#4a6f9a', carry: true  },
-  { id: 'otobs', short: 'OT OBS', label: 'Obs theatre',       color: '#8a5a3c', carry: true },
-  { id: 'otgyn', short: 'OT GYN', label: 'Gynae theatre',     color: '#56606e', carry: true },
+  { id: 'otobs', short: 'OT OBS', label: 'Obs theatre',       color: '#8a5a3c', carry: false },
+  { id: 'otgyn', short: 'OT GYN', label: 'Gynae theatre',     color: '#56606e', carry: false },
 ];
 // order for the picker and the location view: obstetrics row, then gynae row
 const AREA_ORDER = ['bs', 'pac', 'anc', 'otobs', 'gyn', 'otgyn', 'ed', 'inpt'];
@@ -621,7 +621,7 @@ function renderAreaChips() {
 }
 function pickArea(id) {
   selArea = id; renderAreaChips();
-  if (!carryTouched) document.getElementById('p-carry').checked = AREA[id].carry;
+  if (!carryTouched || id === 'inpt') document.getElementById('p-carry').checked = AREA[id].carry;
 }
 function setField(id, v) { const el = document.getElementById(id); el.value = v || ''; el.classList.remove('filled'); }
 function openPatient(id) {
