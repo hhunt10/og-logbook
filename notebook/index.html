@@ -21,11 +21,10 @@
   --border: rgba(0,0,0,0.09); --radius: 12px; --radius-sm: 8px;
   --shadow: 0 1px 6px rgba(0,0,0,0.07);
   --line: 28px;
-  --hand: "Noteworthy", "Bradley Hand", "Segoe Print", -apple-system, system-ui, sans-serif;
+  --hand: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; background: var(--bg2); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif; overflow: hidden; }
-body.plain { --hand: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
 button { font-family: inherit; }
 #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
 
@@ -43,7 +42,8 @@ button { font-family: inherit; }
 .day-label { text-align: center; cursor: pointer; }
 .day-main { font-family: var(--hand); font-size: 20px; font-weight: 600; color: var(--text); }
 .day-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
-.day-sub.back { color: var(--accent2); font-weight: 600; }
+.day-sub.back { color: var(--amber); font-weight: 600; }
+.daybar.away { background: #fbf6e9; }
 
 /* ── RULED PAGE ── */
 #page { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
@@ -68,23 +68,25 @@ button { font-family: inherit; }
 .entry:nth-of-type(even) .sticker { transform: rotate(0.4deg); }
 .sticker:active { transform: scale(0.98) !important; }
 .s-tag { position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 700; color: #fff; background: var(--c); padding: 2px 6px; border-radius: 4px; letter-spacing: 0.5px; }
-.barcode { position: absolute; right: 10px; bottom: 8px; width: 26px; height: 18px; opacity: 0.28; background: repeating-linear-gradient(90deg, #222 0 1px, transparent 1px 3px, #222 3px 5px, transparent 5px 6px, #222 6px 7px, transparent 7px 9px); }
+.done-btn { position: absolute; right: 8px; bottom: 7px; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--text3); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; padding: 0; cursor: pointer; }
+.sticker.complete { opacity: 0.6; }
+.sticker.complete .done-btn { background: var(--accent); border-color: var(--accent); }
+.sticker.complete .s-name { text-decoration: line-through; text-decoration-color: rgba(0,0,0,0.35); }
 .s-name { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s-meta { font-size: 12.5px; color: var(--text2); margin-top: 2px; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 0 10px; }
 .s-note { font-size: 13px; color: var(--text); margin-top: 3px; line-height: 1.35; }
 .s-flag { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 10px; background: var(--accent-bg); color: var(--accent2); }
 .s-flag.dc { background: rgba(0,0,0,0.06); color: var(--text3); }
-.sticker.discharged { opacity: 0.6; }
 
 /* tasks */
 .task { height: var(--line); display: flex; align-items: center; gap: 10px; padding: 0 16px 0 50px; }
 .cb { width: 18px; height: 18px; border: 1.5px solid var(--text3); border-radius: 4px; background: transparent; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; padding: 0; }
 .task.done .cb { background: var(--accent); border-color: var(--accent); }
 .cb.ghost { border-style: dashed; border-color: rgba(74,122,87,0.35); color: var(--accent); font-size: 14px; font-weight: 500; cursor: default; }
-.t-text { flex: 1; min-width: 0; font-family: var(--hand); font-size: 16px; line-height: 26px; color: #23334f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
+.t-text { flex: 1; min-width: 0; font-family: var(--hand); font-size: 15.5px; line-height: 26px; color: #2a3b4f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
 .task.done .t-text { text-decoration: line-through; color: var(--text3); }
 .t-carry { font-size: 10.5px; color: var(--amber); flex-shrink: 0; font-weight: 600; }
-.t-input { flex: 1; min-width: 0; border: none; background: transparent; font-family: var(--hand); font-size: 16px; line-height: 26px; color: #23334f; outline: none; padding: 0; }
+.t-input { flex: 1; min-width: 0; border: none; background: transparent; font-family: var(--hand); font-size: 15.5px; line-height: 26px; color: #23334f; outline: none; padding: 0; }
 .t-input::placeholder { color: rgba(74,122,87,0.4); }
 
 /* banner, empty */
@@ -122,9 +124,9 @@ button { font-family: inherit; }
 .form-input.filled { border-color: var(--accent); background: rgba(74,122,87,0.06); }
 .form-textarea { resize: none; min-height: 90px; line-height: 1.4; font-size: 14px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.area-chip { border: 1.5px solid var(--c); background: transparent; color: var(--c); border-radius: 10px; padding: 9px 4px; font-size: 13px; font-weight: 600; cursor: pointer; line-height: 1.15; }
-.area-chip small { display: block; font-size: 10.5px; font-weight: 500; opacity: 0.85; margin-top: 2px; }
+.areas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.area-chip { border: 1.5px solid var(--c); background: transparent; color: var(--c); border-radius: 10px; padding: 8px 3px; font-size: 12.5px; font-weight: 600; cursor: pointer; line-height: 1.15; }
+.area-chip small { display: block; font-size: 10px; font-weight: 500; opacity: 0.85; margin-top: 2px; }
 .area-chip.on { background: var(--c); color: #fff; }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 14px; }
 .toggle-row small { display: block; font-size: 12px; color: var(--text2); margin-top: 2px; }
@@ -201,16 +203,16 @@ button { font-family: inherit; }
 
     <div class="form-group">
       <label class="form-label" for="p-name">Name</label>
-      <input class="form-input" id="p-name" placeholder="Firstname Lastname" autocapitalize="words" autocomplete="off">
+      <input class="form-input" id="p-name" placeholder="Firstname Lastname" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore>
     </div>
     <div class="form-row">
       <div class="form-group">
         <label class="form-label" for="p-urn">URN</label>
-        <input class="form-input" id="p-urn" placeholder="1234567" inputmode="numeric" autocomplete="off">
+        <input class="form-input" id="p-urn" placeholder="1234567" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false">
       </div>
       <div class="form-group">
         <label class="form-label" for="p-dob">DOB</label>
-        <input class="form-input" id="p-dob" placeholder="dd/mm/yyyy" inputmode="numeric" autocomplete="off" oninput="fmtDobInput(this)">
+        <input class="form-input" id="p-dob" placeholder="dd/mm/yyyy" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" oninput="fmtDobInput(this)">
       </div>
     </div>
     <div class="form-group">
@@ -218,17 +220,21 @@ button { font-family: inherit; }
       <input class="form-input" id="p-note" placeholder="G2P1 39+2, IOL for PET" autocomplete="off">
     </div>
     <div class="form-group">
+      <label class="form-label" for="p-date">Date seen <span id="p-date-hint" style="color:var(--amber);font-weight:600;"></span></label>
+      <input class="form-input" type="date" id="p-date" oninput="dateHint()">
+    </div>
+    <div class="form-group">
       <label class="form-label">Where</label>
       <div class="areas" id="p-areas"></div>
     </div>
     <div class="toggle-row">
-      <div>Keep on my list until discharged<small>Rolls onto tomorrow's page automatically</small></div>
+      <div>Keep on my list until complete<small>Rolls onto tomorrow's page automatically</small></div>
       <label class="switch"><input type="checkbox" id="p-carry" onchange="carryTouched=true"><span></span></label>
     </div>
 
     <div class="more-actions" id="p-more" hidden>
       <button class="row-btn" type="button" onclick="logProcedure()"><span class="ic">📒</span><span>Log procedure in Logbook<small>Copies URN and date, adds a reminder job</small></span></button>
-      <button class="row-btn" type="button" id="p-discharge" onclick="toggleDischarge()"></button>
+      <button class="row-btn" type="button" id="p-complete" onclick="toggleCompleteFromSheet()"></button>
       <button class="row-btn danger" type="button" onclick="deletePatient()"><span class="ic">🗑</span><span>Delete patient</span></button>
     </div>
   </div>
@@ -260,8 +266,8 @@ button { font-family: inherit; }
       <label class="switch"><input type="checkbox" id="set-reminder" onchange="settings.exportReminder=this.checked;persist();render()"><span></span></label>
     </div>
     <div class="toggle-row">
-      <div>Handwritten jobs<small>Notebook-style font for your to-dos</small></div>
-      <label class="switch"><input type="checkbox" id="set-hand" onchange="settings.plainFont=!this.checked;persist();applyFont();render()"><span></span></label>
+      <div>Night shifts<small>Before 7am counts as the previous day's page</small></div>
+      <label class="switch"><input type="checkbox" id="set-night" onchange="settings.nightShift=this.checked;persist();lastToday=todayISO();viewDate=todayISO();render()"><span></span></label>
     </div>
 
     <div class="fine">
@@ -287,7 +293,11 @@ const AREAS = [
   { id: 'gyn',  short: 'GYN',  label: 'Gynae clinic',     color: '#7a62a8', carry: false },
   { id: 'ed',   short: 'ED',   label: 'ED consult',       color: '#b04040', carry: false },
   { id: 'inpt', short: 'INPT', label: 'Inpatient',        color: '#4a6f9a', carry: true  },
+  { id: 'otobs', short: 'OT OBS', label: 'Obs theatre',       color: '#8a5a3c', carry: true },
+  { id: 'otgyn', short: 'OT GYN', label: 'Gynae theatre',     color: '#56606e', carry: true },
 ];
+// order for the picker and the location view: obstetrics row, then gynae row
+const AREA_ORDER = ['bs', 'pac', 'anc', 'otobs', 'gyn', 'otgyn', 'ed', 'inpt'];
 const AREA = Object.fromEntries(AREAS.map(a => [a.id, a]));
 
 // ═══════════════════════════════════════════════════════
@@ -295,6 +305,7 @@ const AREA = Object.fromEntries(AREAS.map(a => [a.id, a]));
 // ═══════════════════════════════════════════════════════
 const pad = n => String(n).padStart(2, '0');
 function localISO(d = new Date()) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function todayISO() { const d = new Date(); if (settings.nightShift && d.getHours() < 7) d.setDate(d.getDate() - 1); return localISO(d); }
 function addDays(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return localISO(d); }
 function daysBetween(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
 function shortDate(iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); }
@@ -317,6 +328,12 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 let patients = load('nb_patients', []);
 let jobs = load('nb_jobs', []);
 let settings = load('nb_settings', {});
+// v2: "discharged" became "complete" (applies to every patient, not just kept-on-list ones)
+function migratePatients(list) {
+  list.forEach(p => { if (p.dischargedDate !== undefined) { if (p.dischargedDate && !p.completedDate) p.completedDate = p.dischargedDate; delete p.dischargedDate; } if (p.completedDate === undefined) p.completedDate = null; });
+  return list;
+}
+migratePatients(patients); localStorage.setItem('nb_patients', JSON.stringify(patients));
 if (!settings.namesFirstLast) { patients.forEach(p => { p.name = normName(p.name); }); settings.namesFirstLast = true; localStorage.setItem('nb_patients', JSON.stringify(patients)); localStorage.setItem('nb_settings', JSON.stringify(settings)); }
 function persist() {
   localStorage.setItem('nb_patients', JSON.stringify(patients));
@@ -324,7 +341,7 @@ function persist() {
   localStorage.setItem('nb_settings', JSON.stringify(settings));
 }
 
-let viewDate = localISO();
+let viewDate = todayISO();
 let lastToday = viewDate;
 let justExported = false;
 
@@ -334,15 +351,17 @@ let justExported = false;
 // A job shows on day D if it existed by D and wasn't finished before D.
 function taskVisible(t, D) { return t.createdDate <= D && (!t.done || t.doneDate >= D); }
 function taskDoneOn(t, D) { return t.done && t.doneDate <= D; }
-// A patient is on day D's page if seen that day, or if they're a "keep on list" patient not yet discharged.
+// A patient is on day D's page if seen that day, or if they're a "keep on list" patient not yet complete.
+// Once complete, they show (ticked) on the day they were completed, then drop off.
+function completeBefore(p, D) { return !!p.completedDate && p.completedDate < D; }
 function patientOnPage(p, D) {
-  if (p.createdDate > D) return false;
+  if (p.createdDate > D || completeBefore(p, D)) return false;
   if (p.createdDate === D) return true;
-  return !!p.carry && (!p.dischargedDate || p.dischargedDate >= D);
+  return !!p.carry;
 }
 // Hangover: patients not on the page who still had unfinished jobs from earlier days.
 function patientCarried(p, D) {
-  return !patientOnPage(p, D) && p.createdDate < D && p.tasks.some(t => t.createdDate < D && (!t.done || t.doneDate >= D));
+  return !patientOnPage(p, D) && !completeBefore(p, D) && p.createdDate < D && p.tasks.some(t => t.createdDate < D && (!t.done || t.doneDate >= D));
 }
 function openJobCount(D) {
   let n = 0;
@@ -373,26 +392,26 @@ function addRow(pid) {
 function stickerHTML(p, D) {
   const a = AREA[p.area] || AREAS[0];
   const dayN = daysBetween(p.createdDate, D) + 1;
-  const isDc = p.dischargedDate && p.dischargedDate <= D;
+  const isDone = !!p.completedDate && p.completedDate <= D;
   const age = ageFrom(p.dob);
   const meta = [
     p.urn ? `URN ${esc(p.urn)}` : '',
     p.dob ? `${esc(p.dob)}${age ? ' (' + age + ')' : ''}` : '',
   ].filter(Boolean).map(x => `<span>${x}</span>`).join('');
   const flags = [
-    p.carry && dayN > 1 && !isDc ? `<span class="s-flag">Day ${dayN}</span>` : '',
-    isDc ? `<span class="s-flag dc">Discharged</span>` : '',
+    p.carry && dayN > 1 && !isDone ? `<span class="s-flag">Day ${dayN}</span>` : '',
+    isDone ? `<span class="s-flag dc">Complete</span>` : '',
     !patientOnPage(p, D) ? `<span class="s-flag dc">Seen ${shortDate(p.createdDate)}</span>` : '',
   ].join('');
   const tasks = p.tasks.filter(t => taskVisible(t, D)).sort((x, y) => x.createdAt - y.createdAt);
   return `<div class="entry">
     <div class="stk-wrap snap">
-      <div class="sticker ${isDc ? 'discharged' : ''}" style="--c:${a.color}" onclick="openPatient('${p.id}')">
+      <div class="sticker ${isDone ? 'complete' : ''}" style="--c:${a.color}" onclick="openPatient('${p.id}')">
         <span class="s-tag">${a.short}</span>
         <div class="s-name">${esc(p.name) || '<span style="color:var(--text3);font-weight:500">No name</span>'}</div>
         <div class="s-meta">${meta}${flags}</div>
         ${p.note ? `<div class="s-note">${esc(p.note)}</div>` : ''}
-        <div class="barcode"></div>
+        <button class="done-btn" onclick="event.stopPropagation();toggleComplete('${p.id}')" aria-label="${isDone ? 'Reopen patient' : 'Mark patient complete'}">${isDone ? '✓' : ''}</button>
       </div>
     </div>
     ${tasks.map(t => taskRow(t, D, p.id)).join('')}
@@ -401,12 +420,12 @@ function stickerHTML(p, D) {
 }
 
 function exportBanner(D) {
-  const today = localISO();
+  const today = todayISO();
   if (D !== today) return '';
   if (justExported) {
     const n = oldPatients().length;
     if (!n) return '';
-    return `<div class="banner snap"><b>Exported.</b> Clear ${n} old patient${n !== 1 ? 's' : ''} from this phone?<br><span style="font-size:12px;opacity:0.85">Seen or discharged over 14 days ago, with no open jobs.</span>
+    return `<div class="banner snap"><b>Exported.</b> Clear ${n} old patient${n !== 1 ? 's' : ''} from this phone?<br><span style="font-size:12px;opacity:0.85">Complete or seen over 14 days ago, with no open jobs.</span>
       <div class="banner-btns"><button onclick="clearOld(false)">Clear</button><button class="ghost" onclick="justExported=false;render()">Keep</button></div></div>`;
   }
   if (settings.exportReminder === false || !patients.length) return '';
@@ -418,7 +437,7 @@ function exportBanner(D) {
 }
 
 function render() {
-  const D = viewDate, today = localISO();
+  const D = viewDate, today = todayISO();
   // header
   const d = new Date(D + 'T12:00:00');
   document.getElementById('day-main').textContent = d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -426,6 +445,7 @@ function render() {
   const sub = document.getElementById('day-sub');
   sub.textContent = diff === 0 ? 'Today' : diff === -1 ? 'Yesterday · tap for today' : diff === 1 ? 'Tomorrow · tap for today' : 'Tap to go to today';
   sub.className = 'day-sub' + (diff ? ' back' : '');
+  document.querySelector('.daybar').classList.toggle('away', diff !== 0);
   document.getElementById('seg-notebook').classList.toggle('on', (settings.groupMode || 'notebook') === 'notebook');
   document.getElementById('seg-location').classList.toggle('on', settings.groupMode === 'location');
 
@@ -440,7 +460,7 @@ function render() {
     html += `<div class="sec carried snap">↩ Carried over${n ? ' · ' + n + ' open' : ''}</div>` + carried.map(p => stickerHTML(p, D)).join('');
   }
   if (settings.groupMode === 'location') {
-    AREAS.forEach(a => {
+    AREA_ORDER.map(id => AREA[id]).forEach(a => {
       const list = onPage.filter(p => p.area === a.id).sort((x, y) => x.createdAt - y.createdAt);
       if (!list.length) return;
       html += `<div class="sec snap" style="--c:${a.color}"><span class="dot"></span>${a.label} · ${list.length}</div>` + list.map(p => stickerHTML(p, D)).join('');
@@ -478,7 +498,7 @@ function go(n) {
   pg.classList.add('turning');
   setTimeout(() => { viewDate = addDays(viewDate, n); render(); pg.scrollTop = 0; pg.classList.remove('turning'); }, 120);
 }
-function goToday() { if (viewDate !== localISO()) { viewDate = localISO(); render(); document.getElementById('page').scrollTop = 0; } }
+function goToday() { if (viewDate !== todayISO()) { viewDate = todayISO(); render(); document.getElementById('page').scrollTop = 0; } }
 function setGroup(m) { settings.groupMode = m; persist(); render(); }
 
 (function swipe() {
@@ -488,14 +508,17 @@ function setGroup(m) { settings.groupMode = m; persist(); render(); }
   pg.addEventListener('touchend', e => {
     if (sx === null) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
-    if (Math.abs(dx) > 70 && Math.abs(dy) < 45) go(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 90 && Math.abs(dx) > 3 * Math.abs(dy)) go(dx < 0 ? 1 : -1);
   }, { passive: true });
 })();
 
+// Reopening the app after 15+ minutes, or on a new day, always lands on today's page
+let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') return;
-  const t = localISO();
-  if (t !== lastToday) { if (viewDate === lastToday) viewDate = t; lastToday = t; render(); }
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+  const t = todayISO();
+  const away = hiddenAt && Date.now() - hiddenAt > 15 * 60 * 1000;
+  if (t !== lastToday || (away && viewDate !== t)) { closePatient(); closeSettings(); viewDate = t; lastToday = t; render(); document.getElementById('page').scrollTop = 0; }
 });
 
 // ═══════════════════════════════════════════════════════
@@ -549,7 +572,7 @@ function editTask(span, pid, tid) {
 let editingId = null, selArea = 'bs', carryTouched = false;
 
 function renderAreaChips() {
-  document.getElementById('p-areas').innerHTML = AREAS.map(a =>
+  document.getElementById('p-areas').innerHTML = AREA_ORDER.map(id => AREA[id]).map(a =>
     `<button type="button" class="area-chip ${a.id === selArea ? 'on' : ''}" style="--c:${a.color}" onclick="pickArea('${a.id}')">${a.short}<small>${a.label}</small></button>`).join('');
 }
 function pickArea(id) {
@@ -569,12 +592,12 @@ function openPatient(id) {
   document.getElementById('paste-wrap').hidden = true;
   document.getElementById('paste-text').value = '';
   document.getElementById('p-more').hidden = !p;
+  document.getElementById('p-date').value = p ? p.createdDate : viewDate;
+  dateHint();
   if (p) {
-    const dc = document.getElementById('p-discharge');
-    dc.hidden = !p.carry;
-    dc.innerHTML = p.dischargedDate
-      ? `<span class="ic">↩</span><span>Put back on my list<small>Discharged ${shortDate(p.dischargedDate)}</small></span>`
-      : `<span class="ic">🏠</span><span>Discharged / handed over<small>Stops rolling onto future pages</small></span>`;
+    document.getElementById('p-complete').innerHTML = p.completedDate
+      ? `<span class="ic">↩</span><span>Reopen patient<small>Marked complete ${shortDate(p.completedDate)}</small></span>`
+      : `<span class="ic">✓</span><span>Mark complete<small>Discharged or follow-up sorted — ticks off their jobs</small></span>`;
   }
   document.getElementById('p-overlay').classList.add('visible');
   document.getElementById('p-sheet').classList.add('open');
@@ -591,21 +614,52 @@ function savePatient() {
   const note = document.getElementById('p-note').value.trim();
   const carry = document.getElementById('p-carry').checked;
   if (!name && !urn && !note) { const s = document.getElementById('ocr-status'); s.className = 'ocr-status warn'; s.textContent = 'Add a name, URN or note first.'; return; }
+  const date = document.getElementById('p-date').value || viewDate;
+  let moved = false;
   if (editingId) {
     const p = patients.find(x => x.id === editingId);
     Object.assign(p, { name, urn, dob, note, area: selArea, carry, updatedAt: Date.now() });
-    if (!carry) p.dischargedDate = null;
+    if (date !== p.createdDate) { movePatient(p, date); moved = true; }
   } else {
-    patients.push({ id: uid(), name, urn, dob, note, area: selArea, carry, createdDate: viewDate, createdAt: Date.now(), dischargedDate: null, tasks: [] });
+    patients.push({ id: uid(), name, urn, dob, note, area: selArea, carry, createdDate: date, createdAt: Date.now(), completedDate: null, tasks: [] });
+    moved = date !== viewDate;
   }
   settings.lastArea = selArea;
   persist(); closePatient(); render();
+  if (moved) toast(`${editingId ? 'Moved' : 'Added'} to ${new Date(date + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })}`);
 }
-function toggleDischarge() {
-  const p = patients.find(x => x.id === editingId); if (!p) return;
-  p.dischargedDate = p.dischargedDate ? null : viewDate;
-  persist(); closePatient(); render();
+// Move a patient to a different "date seen". Jobs written on the old day move with them.
+function movePatient(p, newD) {
+  const oldD = p.createdDate;
+  p.createdDate = newD;
+  p.tasks.forEach(t => {
+    if (t.createdDate === oldD || t.createdDate < newD) t.createdDate = newD;
+    if (t.doneDate && (t.doneDate === oldD || t.doneDate < newD)) t.doneDate = newD;
+  });
+  if (p.completedDate && (p.completedDate === oldD || p.completedDate < newD)) p.completedDate = newD;
 }
+function dateHint() {
+  const v = document.getElementById('p-date').value, t = todayISO();
+  const d = v ? daysBetween(t, v) : 0;
+  document.getElementById('p-date-hint').textContent = !v || d === 0 ? '' : d === -1 ? '· yesterday' : d === 1 ? '· tomorrow' : '· not today';
+}
+// Complete = discharged / follow-up sorted. Ticks off open jobs; reopening un-ticks just those.
+function toggleComplete(id) {
+  const p = patients.find(x => x.id === id); if (!p) return;
+  if (p.completedDate) {
+    p.completedDate = null;
+    p.tasks.forEach(t => { if (t.autoClosed) { t.done = false; t.doneDate = null; delete t.autoClosed; } });
+    toast('Reopened');
+  } else {
+    p.completedDate = viewDate;
+    p.tasks.forEach(t => { if (!t.done && t.createdDate <= viewDate) { t.done = true; t.doneDate = viewDate; t.autoClosed = true; } });
+    toast('Marked complete · tap ✓ again to undo');
+  }
+  persist();
+  const page = document.getElementById('page'); const st = page.scrollTop;
+  render(); page.scrollTop = st;
+}
+function toggleCompleteFromSheet() { const id = editingId; closePatient(); toggleComplete(id); }
 function deletePatient() {
   const p = patients.find(x => x.id === editingId); if (!p) return;
   if (!confirm(`Delete ${p.name || 'this patient'} and their jobs?`)) return;
@@ -783,17 +837,17 @@ async function saveFile(name, content, type) {
 async function exportCSV() {
   if (!patients.length && !jobs.length) { toast('Nothing to export yet.'); return; }
   const esc = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const head = ['Date seen', 'Where', 'Name', 'URN', 'DOB', 'Note', 'Kept on list', 'Discharged', 'Job', 'Job added', 'Job done'];
+  const head = ['Date seen', 'Where', 'Name', 'URN', 'DOB', 'Note', 'Kept on list', 'Complete', 'Job', 'Job added', 'Job done'];
   const rows = [head];
   [...patients].sort((a, b) => a.createdDate.localeCompare(b.createdDate) || a.createdAt - b.createdAt).forEach(p => {
-    const base = [p.createdDate, AREA[p.area]?.label || p.area, p.name, p.urn, p.dob, p.note, p.carry ? 'Yes' : 'No', p.dischargedDate || ''];
+    const base = [p.createdDate, AREA[p.area]?.label || p.area, p.name, p.urn, p.dob, p.note, p.carry ? 'Yes' : 'No', p.completedDate || ''];
     if (!p.tasks.length) rows.push([...base, '', '', '']);
     p.tasks.forEach(t => rows.push([...base, t.text, t.createdDate, t.done ? t.doneDate : '']));
   });
   jobs.forEach(t => rows.push(['', 'Other job', '', '', '', '', '', '', t.text, t.createdDate, t.done ? t.doneDate : '']));
   const ok = await saveFile(`og-notebook-${localISO()}.csv`, rows.map(r => r.map(esc).join(',')).join('\n'), 'text/csv');
   if (!ok) return;
-  settings.lastExport = localISO(); settings.snoozeUntil = null; persist();
+  settings.lastExport = todayISO(); settings.snoozeUntil = null; persist();
   justExported = true; closeSettings(); render();
 }
 async function exportJSON() {
@@ -808,7 +862,7 @@ function importJSON(e) {
       const d = JSON.parse(rd.result);
       if (!Array.isArray(d.patients)) throw 0;
       const have = new Set(patients.map(p => p.id));
-      const add = d.patients.filter(p => !have.has(p.id));
+      const add = migratePatients(d.patients.filter(p => !have.has(p.id)));
       patients = patients.concat(add);
       const haveJ = new Set(jobs.map(j => j.id));
       jobs = jobs.concat((d.jobs || []).filter(j => !haveJ.has(j.id)));
@@ -818,22 +872,22 @@ function importJSON(e) {
   };
   rd.readAsText(f);
 }
-function snoozeExport() { settings.snoozeUntil = addDays(localISO(), 2); persist(); render(); }
+function snoozeExport() { settings.snoozeUntil = addDays(todayISO(), 2); persist(); render(); }
 function oldPatients() {
-  const today = localISO();
+  const today = todayISO();
   return patients.filter(p => {
     if (p.tasks.some(t => !t.done)) return false;
-    if (p.carry && !p.dischargedDate) return false;
-    const last = [p.createdDate, p.dischargedDate, ...p.tasks.map(t => t.doneDate)].filter(Boolean).sort().pop();
+    if (p.carry && !p.completedDate) return false;
+    const last = [p.createdDate, p.completedDate, ...p.tasks.map(t => t.doneDate)].filter(Boolean).sort().pop();
     return daysBetween(last, today) > 14;
   });
 }
 function clearOld(ask) {
   const old = oldPatients();
-  const today = localISO();
+  const today = todayISO();
   const oldJobs = jobs.filter(t => t.done && daysBetween(t.doneDate, today) > 14);
   if (!old.length && !oldJobs.length) { toast('Nothing old enough to clear.'); return; }
-  if (ask && !confirm(`Clear ${old.length} patient${old.length !== 1 ? 's' : ''} seen or discharged over 14 days ago (no open jobs)?\n\nExport first if you want a copy.`)) return;
+  if (ask && !confirm(`Clear ${old.length} patient${old.length !== 1 ? 's' : ''} complete or seen over 14 days ago (no open jobs)?\n\nExport first if you want a copy.`)) return;
   const ids = new Set(old.map(p => p.id));
   patients = patients.filter(p => !ids.has(p.id));
   jobs = jobs.filter(t => !oldJobs.includes(t));
@@ -847,9 +901,9 @@ function clearOld(ask) {
 // ═══════════════════════════════════════════════════════
 function openSettings() {
   document.getElementById('set-reminder').checked = settings.exportReminder !== false;
-  document.getElementById('set-hand').checked = !settings.plainFont;
+  document.getElementById('set-night').checked = !!settings.nightShift;
   const n = oldPatients().length;
-  document.getElementById('clear-label').innerHTML = `Clear old patients${n ? ' (' + n + ')' : ''}<small>Seen or discharged over 14 days ago, no open jobs</small>`;
+  document.getElementById('clear-label').innerHTML = `Clear old patients${n ? ' (' + n + ')' : ''}<small>Complete or seen over 14 days ago, no open jobs</small>`;
   document.getElementById('s-overlay').classList.add('visible');
   document.getElementById('s-sheet').classList.add('open');
 }
@@ -857,12 +911,10 @@ function closeSettings() {
   document.getElementById('s-overlay').classList.remove('visible');
   document.getElementById('s-sheet').classList.remove('open');
 }
-function applyFont() { document.body.classList.toggle('plain', !!settings.plainFont); }
 
 // ═══════════════════════════════════════════════════════
 // START
 // ═══════════════════════════════════════════════════════
-applyFont();
 render();
 window.addEventListener('resize', snapToLines);
 </script>
