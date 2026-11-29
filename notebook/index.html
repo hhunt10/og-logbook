@@ -41,6 +41,9 @@ button { font-family: inherit; }
 .day-arrow { background: none; border: none; font-size: 22px; color: var(--accent2); padding: 4px 14px; cursor: pointer; }
 .day-label { text-align: center; cursor: pointer; }
 .day-main { font-family: var(--hand); font-size: 20px; font-weight: 600; color: var(--text); }
+.day-main-wrap { position: relative; display: inline-flex; align-items: baseline; gap: 4px; }
+.day-caret { font-size: 11px; color: var(--text3); }
+#jump { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; -webkit-appearance: none; }
 .day-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
 .day-sub.back { color: var(--amber); font-weight: 600; }
 .daybar.away { background: #fbf6e9; }
@@ -174,9 +177,10 @@ button { font-family: inherit; }
   </div>
   <div class="daybar">
     <button class="day-arrow" onclick="go(-1)" aria-label="Previous day">‹</button>
-    <div class="day-label" onclick="goToday()">
-      <div class="day-main" id="day-main"></div>
-      <div class="day-sub" id="day-sub"></div>
+    <div class="day-label">
+      <div class="day-main-wrap"><span class="day-main" id="day-main"></span><span class="day-caret">▾</span>
+        <input type="date" id="jump" aria-label="Jump to a date" onchange="if(this.value){viewDate=this.value;render();document.getElementById('page').scrollTop=0;}"></div>
+      <div class="day-sub" id="day-sub" onclick="goToday()"></div>
     </div>
     <button class="day-arrow" onclick="go(1)" aria-label="Next day">›</button>
   </div>
@@ -449,7 +453,8 @@ function render() {
   document.getElementById('day-main').textContent = d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
   const diff = daysBetween(today, D);
   const sub = document.getElementById('day-sub');
-  sub.textContent = diff === 0 ? 'Today' : diff === -1 ? 'Yesterday · tap for today' : diff === 1 ? 'Tomorrow · tap for today' : 'Tap to go to today';
+  sub.textContent = diff === 0 ? 'Today' : (diff === -1 ? 'Yesterday' : diff === 1 ? 'Tomorrow' : '') + (diff === -1 || diff === 1 ? ' · ' : '') + 'back to today ›';
+  document.getElementById('jump').value = D;
   sub.className = 'day-sub' + (diff ? ' back' : '');
   document.querySelector('.daybar').classList.toggle('away', diff !== 0);
   document.getElementById('seg-notebook').classList.toggle('on', (settings.groupMode || 'notebook') === 'notebook');
@@ -457,7 +462,7 @@ function render() {
 
   if (!isWorkDay(D)) {
     document.getElementById('topbar-sub').textContent = 'Day off';
-    document.getElementById('page').innerHTML = `<div class="empty snap">Day off — nothing logged.</div>
+    document.getElementById('page').innerHTML = `<div class="empty snap">🌿 Day off.</div>
       <div class="task snap"><button class="link-btn" style="padding:0;margin-left:2px" onclick="markWorked('${D}')">I worked this day — show my list</button></div>`;
     snapToLines(); return;
   }
@@ -487,6 +492,7 @@ function render() {
   }
   const loose = jobs.filter(t => taskVisible(t, D)).sort((x, y) => x.createdAt - y.createdAt);
   html += `<div class="sec snap" style="margin-top:0">Other jobs</div>` + loose.map(t => taskRow(t, D, '')).join('') + addRow('');
+  if (!hasActivity(D)) html += `<div class="task snap" style="margin-top:28px"><button class="link-btn" style="padding:0;color:var(--text3)" onclick="markOff('${D}')">Not working ${diff === 0 ? 'today' : 'this day'}? Mark as day off</button></div>`;
 
   document.getElementById('page').innerHTML = html;
   snapToLines();
@@ -505,11 +511,15 @@ function snapToLines() {
 // ═══════════════════════════════════════════════════════
 // DAY NAVIGATION
 // ═══════════════════════════════════════════════════════
-// Past days with nothing logged count as days off: the arrows and swipes jump over them.
-function isWorkDay(D) {
-  if (D >= todayISO() || (settings.workedDays || []).includes(D)) return true;
+// Days off are marked by hand ("Mark as day off"). They show no patients and the arrows skip them.
+function isWorkDay(D) { return !(settings.offDays || []).includes(D); }
+function hasActivity(D) {
   const hit = t => t.createdDate === D || t.doneDate === D;
   return patients.some(p => p.createdDate === D || p.completedDate === D || p.tasks.some(hit)) || jobs.some(hit);
+}
+function markOff(D) {
+  settings.offDays = [...new Set([...(settings.offDays || []), D])];
+  persist(); render(); toast('Marked as a day off — the arrows will skip it');
 }
 function firstDay() {
   return [...patients.map(p => p.createdDate), ...jobs.map(t => t.createdDate)].filter(Boolean).sort()[0] || todayISO();
@@ -524,10 +534,10 @@ function go(n) {
   const pg = document.getElementById('page');
   pg.classList.add('turning');
   setTimeout(() => { viewDate = d; render(); pg.scrollTop = 0; pg.classList.remove('turning'); }, 120);
-  if (skipped) toast(`Skipped ${skipped} day${skipped !== 1 ? 's' : ''} off`, 1600);
+  if (skipped) toast(`Skipped ${skipped} day${skipped !== 1 ? 's' : ''} off · tap the date to open one`, 2200);
 }
 function markWorked(D) {
-  settings.workedDays = [...new Set([...(settings.workedDays || []), D])];
+  settings.offDays = (settings.offDays || []).filter(x => x !== D);
   persist(); render();
 }
 function goToday() { if (viewDate !== todayISO()) { viewDate = todayISO(); render(); document.getElementById('page').scrollTop = 0; } }
